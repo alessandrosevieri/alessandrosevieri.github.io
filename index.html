@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Alessandro Sevieri · Progetti</title>
+  <meta name="description" content="Lezioni, simulazioni e materiali didattici di Alessandro Sevieri." />
+  <meta name="theme-color" content="#1F3A4D" />
+  <style>
+    /* ==========================================================
+       Portale personale — una sola pagina, nessuna dipendenza.
+       Per aggiungere, togliere o spostare un progetto modifica
+       SOLO l'elenco PROGETTI nello script in fondo alla pagina.
+       ========================================================== */
+    :root {
+      --carta: #F7F5F0;
+      --bianco: #FFFFFF;
+      --inchiostro: #22272B;
+      --grigio: #626A70;
+      --bordo: #E3DED4;
+      --scuola: #1F3A4D;        /* blu ardesia */
+      --scuola-chiaro: #E3ECF2;
+      --personale: #8A4B2F;     /* terracotta scura */
+      --personale-chiaro: #F4E6DD;
+      --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--carta); color: var(--inchiostro); font: 17px/1.55 var(--sans); }
+    a { color: inherit; }
+    :focus-visible { outline: 3px solid var(--personale); outline-offset: 3px; border-radius: 8px; }
+
+    header {
+      max-width: 1040px; margin: 0 auto; padding: 56px 20px 28px;
+    }
+    header h1 { font-family: var(--serif); font-weight: 600; font-size: clamp(2rem, 6vw, 3rem); line-height: 1.1; margin: 0 0 10px; }
+    header p { margin: 0; color: var(--grigio); max-width: 56ch; }
+
+    /* selettore sezioni */
+    .schede[hidden], footer[hidden] { display: none; }
+    .schede { display: flex; gap: 8px; margin-top: 26px; flex-wrap: wrap; }
+    .schede button {
+      font: 600 0.95rem var(--sans); padding: 10px 18px; min-height: 44px; border-radius: 99px; cursor: pointer;
+      border: 1.5px solid var(--bordo); background: var(--bianco); color: var(--inchiostro);
+    }
+    .schede button[aria-pressed="true"][data-sezione="scuola"] { background: var(--scuola); border-color: var(--scuola); color: #fff; }
+    .schede button[aria-pressed="true"][data-sezione="personale"] { background: var(--personale); border-color: var(--personale); color: #fff; }
+    .schede button[aria-pressed="true"][data-sezione="tutto"] { background: var(--inchiostro); border-color: var(--inchiostro); color: #fff; }
+
+    main { max-width: 1040px; margin: 0 auto; padding: 0 20px 48px; }
+    section { margin-top: 30px; }
+    section[hidden] { display: none; }
+    .titolo-sezione { display: flex; align-items: baseline; gap: 12px; border-bottom: 1px solid var(--bordo); padding-bottom: 10px; margin-bottom: 18px; }
+    .titolo-sezione h2 { font-family: var(--serif); font-weight: 600; font-size: 1.6rem; margin: 0; }
+    .titolo-sezione span { color: var(--grigio); font-size: .92rem; }
+    #scuola h2 { color: var(--scuola); }
+    #personale h2 { color: var(--personale); }
+
+    .griglia { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); }
+    .card {
+      position: relative; display: flex; gap: 14px; align-items: flex-start;
+      background: var(--bianco); border: 1px solid var(--bordo); border-radius: 16px; padding: 18px;
+      text-decoration: none; transition: transform .15s ease, box-shadow .15s ease;
+    }
+    .card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(34, 39, 43, .08); }
+    .sigla {
+      flex: 0 0 48px; height: 48px; border-radius: 12px; display: grid; place-items: center;
+      font: 700 1.05rem var(--serif); letter-spacing: .02em;
+    }
+    #scuola .sigla { background: var(--scuola-chiaro); color: var(--scuola); }
+    #personale .sigla { background: var(--personale-chiaro); color: var(--personale); }
+    .card h3 { margin: 0 0 4px; font-size: 1.08rem; line-height: 1.3; }
+    .card p { margin: 0; color: var(--grigio); font-size: .93rem; }
+    .meta { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .badge { font-size: .76rem; font-weight: 600; padding: 2px 9px; border-radius: 99px; background: var(--carta); color: var(--grigio); border: 1px solid var(--bordo); }
+    .badge.privato { background: #FFF6E5; color: #8A5A00; border-color: #F1DDB0; }
+    .vuoto { color: var(--grigio); font-style: italic; }
+
+    footer { max-width: 1040px; margin: 0 auto; padding: 0 20px 40px; color: var(--grigio); font-size: .85rem; }
+    @media (prefers-reduced-motion: reduce) { .card { transition: none; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Alessandro Sevieri</h1>
+    <p>Lezioni, simulazioni e materiali didattici per la classe.</p>
+    <div class="schede" role="group" aria-label="Mostra sezione">
+      <button type="button" data-sezione="tutto" aria-pressed="true">Tutto</button>
+      <button type="button" data-sezione="scuola" aria-pressed="false">Scuola</button>
+      <button type="button" data-sezione="personale" aria-pressed="false">Personale</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="scuola" aria-labelledby="t-scuola">
+      <div class="titolo-sezione"><h2 id="t-scuola">Scuola</h2><span>lezioni e simulazioni per la classe</span></div>
+      <div class="griglia"></div>
+    </section>
+    <section id="personale" aria-labelledby="t-personale">
+      <div class="titolo-sezione"><h2 id="t-personale">Personale</h2><span>progetti miei</span></div>
+      <div class="griglia"></div>
+    </section>
+  </main>
+
+  <footer>
+    I progetti segnati come <strong>privati</strong> si aprono solo per il proprietario, dopo l'accesso a GitHub.
+  </footer>
+
+  <script>
+    // ================================================================
+    //  ELENCO DEI PROGETTI — modifica solo qui.
+    //  sezione:  "scuola" oppure "personale"
+    //  sigla:    2–3 lettere mostrate nel riquadro colorato
+    //  privato:  true  → link alla pagina GitHub (si apre solo per te)
+    //            false → link all'app pubblicata con GitHub Pages
+    //  repo:     nome esatto del repository su GitHub
+    // ================================================================
+    const UTENTE = "alessandrosevieri";
+
+    const PROGETTI = [
+      // ---------- SCUOLA ----------
+      { sezione: "scuola", repo: "Lezioni_TMA", titolo: "Lezioni di TMA", sigla: "TMA",
+        descrizione: "Lezioni e simulazioni di Tecnologie meccaniche e applicazioni.", privato: false },
+      { sezione: "scuola", repo: "Matematica_in_pratica", titolo: "Matematica in pratica", sigla: "Mat",
+        descrizione: "Esercizi e strumenti per vedere la matematica applicata a casi concreti.", privato: false },
+      { sezione: "scuola", repo: "simulatore_dinamica_veicolo", titolo: "Simulatore di dinamica del veicolo", sigla: "DV",
+        descrizione: "Forze, accelerazioni e comportamento del veicolo in simulazione.", privato: true },
+      { sezione: "scuola", repo: "simulatore_guasti_meccanici", titolo: "Simulatore di guasti meccanici", sigla: "GM",
+        descrizione: "Diagnosi di guasti su organi meccanici: sintomi, cause, interventi.", privato: true },
+      { sezione: "scuola", repo: "simulatore_macchine_industriali", titolo: "Simulatore di macchine industriali", sigla: "MI",
+        descrizione: "Funzionamento e manutenzione di macchine industriali.", privato: true },
+
+      // ---------- PERSONALE ----------
+      // Per ora vuota: la sezione e i pulsanti compaiono da soli quando aggiungi un progetto qui.
+      // Esempio:
+      // { sezione: "personale", repo: "erbario", titolo: "Erbario popolare", sigla: "Erb",
+      //   descrizione: "Archivio delle erbe officinali nella tradizione popolare italiana.", privato: false },
+    ];
+
+    // ---------------------------------------------------------------- rendering
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+    function card(p) {
+      const url = p.privato
+        ? `https://github.com/${UTENTE}/${encodeURIComponent(p.repo)}`
+        : `https://${UTENTE}.github.io/${encodeURIComponent(p.repo)}/`;
+      return `<a class="card" href="${url}" ${p.privato ? 'target="_blank" rel="noopener"' : ""}>
+        <div class="sigla" aria-hidden="true">${esc(p.sigla || p.titolo.slice(0, 2))}</div>
+        <div>
+          <h3>${esc(p.titolo)}</h3>
+          <p>${esc(p.descrizione)}</p>
+          <div class="meta">
+            ${p.privato ? '<span class="badge privato">🔒 Privato</span>' : '<span class="badge">Apri l\'app</span>'}
+          </div>
+        </div>
+      </a>`;
+    }
+
+    // le sezioni senza progetti non vengono mostrate
+    const sezioniPiene = [];
+    for (const sezione of ["scuola", "personale"]) {
+      const elenco = PROGETTI.filter((p) => p.sezione === sezione);
+      const blocco = document.getElementById(sezione);
+      blocco.querySelector(".griglia").innerHTML = elenco.map(card).join("");
+      blocco.dataset.vuota = elenco.length ? "no" : "si";
+      if (elenco.length) sezioniPiene.push(sezione);
+    }
+    // i pulsanti Tutto/Scuola/Personale servono solo se ci sono almeno due sezioni
+    document.querySelector(".schede").hidden = sezioniPiene.length < 2;
+    // la nota sui progetti privati compare solo se ce n'è almeno uno
+    document.querySelector("footer").hidden = !PROGETTI.some((p) => p.privato);
+
+    // selettore sezioni (ricorda l'ultima scelta su questo dispositivo)
+    function mostra(scelta) {
+      document.querySelectorAll(".schede button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.sezione === scelta));
+      for (const id of ["scuola", "personale"]) {
+        const blocco = document.getElementById(id);
+        blocco.hidden = blocco.dataset.vuota === "si" || (scelta !== "tutto" && scelta !== id);
+      }
+      try { localStorage.setItem("portale.sezione", scelta); } catch { /* non disponibile */ }
+    }
+    document.querySelector(".schede").addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-sezione]");
+      if (b) mostra(b.dataset.sezione);
+    });
+    let iniziale = "tutto";
+    try { iniziale = localStorage.getItem("portale.sezione") || "tutto"; } catch { /* non disponibile */ }
+    mostra(sezioniPiene.length < 2 ? "tutto" : iniziale);
+  </script>
+</body>
+</html>
