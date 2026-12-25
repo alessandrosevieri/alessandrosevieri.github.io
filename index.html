@@ -75,6 +75,17 @@
     #scuola .sigla { background: var(--scuola-chiaro); color: var(--scuola); }
     #personale .sigla { background: var(--personale-chiaro); color: var(--personale); }
     .card h3 { margin: 0 0 4px; font-size: 1.08rem; line-height: 1.3; }
+    /* sfondo a tema: tinta pastello + disegno in filigrana nell'angolo */
+    .card { overflow: hidden; background: var(--tinta, var(--bianco)); }
+    .card > div { position: relative; z-index: 1; }
+    .card .filigrana {
+      position: absolute; right: -6px; bottom: -8px; width: 150px; height: 105px; z-index: 0;
+      color: var(--tratto, var(--scuola)); opacity: .17; pointer-events: none;
+    }
+    .card .filigrana svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+    /* lascia spazio al disegno: il testo non ci finisce sopra */
+    .card { padding-bottom: 64px; }
+    #scuola .card[style] .sigla { background: color-mix(in srgb, var(--tratto) 14%, white); color: var(--tratto); }
     .card p { margin: 0; color: var(--grigio); font-size: .93rem; }
     .meta { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
     .badge { font-size: .76rem; font-weight: 600; padding: 2px 9px; border-radius: 99px; background: var(--carta); color: var(--grigio); border: 1px solid var(--bordo); }
@@ -119,20 +130,22 @@
     //  privato:  true  → link alla pagina GitHub (si apre solo per te)
     //            false → link all'app pubblicata con GitHub Pages
     //  repo:     nome esatto del repository su GitHub
+    //  tema:     sfondo della scheda: officina, matematica, veicolo, guasti, macchine
+    //            (facoltativo; senza tema la scheda resta bianca)
     // ================================================================
     const UTENTE = "alessandrosevieri";
 
     const PROGETTI = [
       // ---------- SCUOLA ----------
-      { sezione: "scuola", repo: "Lezioni_TMA", titolo: "Lezioni di TMA", sigla: "TMA",
+      { sezione: "scuola", repo: "Lezioni_TMA", titolo: "Lezioni di TMA", sigla: "TMA", tema: "officina",
         descrizione: "Lezioni e simulazioni di Tecnologie meccaniche e applicazioni.", privato: false },
-      { sezione: "scuola", repo: "Matematica_in_pratica", titolo: "Matematica in pratica", sigla: "Mat",
+      { sezione: "scuola", repo: "Matematica_in_pratica", titolo: "Matematica in pratica", sigla: "Mat", tema: "matematica",
         descrizione: "Esercizi e strumenti per vedere la matematica applicata a casi concreti.", privato: false },
-      { sezione: "scuola", repo: "simulatore_dinamica_veicolo", titolo: "Simulatore di dinamica del veicolo", sigla: "DV",
+      { sezione: "scuola", repo: "simulatore_dinamica_veicolo", titolo: "Simulatore di dinamica del veicolo", sigla: "DV", tema: "veicolo",
         descrizione: "Forze, accelerazioni e comportamento del veicolo in simulazione.", privato: false },
-      { sezione: "scuola", repo: "simulatore_guasti_meccanici", titolo: "Simulatore di guasti meccanici", sigla: "GM",
+      { sezione: "scuola", repo: "simulatore_guasti_meccanici", titolo: "Simulatore di guasti meccanici", sigla: "GM", tema: "guasti",
         descrizione: "Diagnosi di guasti su organi meccanici: sintomi, cause, interventi.", privato: false },
-      { sezione: "scuola", repo: "simulatore_macchine_industriali", titolo: "Simulatore di macchine industriali", sigla: "MI",
+      { sezione: "scuola", repo: "simulatore_macchine_industriali", titolo: "Simulatore di macchine industriali", sigla: "MI", tema: "macchine",
         descrizione: "Funzionamento e manutenzione di macchine industriali.", privato: false },
 
       // ---------- PERSONALE ----------
@@ -142,6 +155,51 @@
       //   descrizione: "Archivio delle erbe officinali nella tradizione popolare italiana.", privato: false },
     ];
 
+
+    // ---------------------------------------------------------------- temi degli sfondi
+    // Ogni tema: una tinta pastello di fondo, il colore del disegno e il disegno (SVG 200×140).
+    // ingranaggio disegnato dente per dente
+    const ingranaggio = (x, y, r, denti = 10) => {
+      let d = "";
+      for (let i = 0; i < denti * 2; i++) {
+        const a = (Math.PI * i) / denti, raggio = i % 2 ? r * 0.8 : r;
+        const a2 = a + Math.PI / denti;
+        d += `${i ? "L" : "M"}${(x + raggio * Math.cos(a)).toFixed(1)} ${(y + raggio * Math.sin(a)).toFixed(1)} ` +
+             `L${(x + raggio * Math.cos(a2)).toFixed(1)} ${(y + raggio * Math.sin(a2)).toFixed(1)} `;
+      }
+      return `<path d="${d}Z"/><circle cx="${x}" cy="${y}" r="${r * 0.32}"/>`;
+    };
+
+    const TEMI = {
+      officina: { tinta: "#F6F1E7", tratto: "#8A5A2B", disegno:
+        ingranaggio(128, 80, 38) + ingranaggio(68, 108, 22) +
+        `<path d="M150 18 l22 -10 l6 14 l-18 8 l-34 62 a10 10 0 1 1 -16 -9 z"/><circle cx="117" cy="88" r="3"/>` },
+      matematica: { tinta: "#EEF3F8", tratto: "#2F5C86", disegno:
+        `<path d="M20 120 H190 M30 130 V12"/>` +
+        `<path d="M30 118 Q75 -10 120 70 T190 40" stroke-width="3.5"/>` +
+        `<path d="M50 120 V114 M80 120 V114 M110 120 V114 M140 120 V114 M170 120 V114 M30 95 H36 M30 70 H36 M30 45 H36"/>` +
+        `<path d="M140 108 l22 -36 l22 36 z"/><path d="M151 90 h22"/>` +
+        `<text x="60" y="40" font-size="26" font-family="Georgia, serif" font-style="italic" stroke="none" fill="currentColor">π</text>` +
+        `<text x="160" y="28" font-size="22" font-family="Georgia, serif" stroke="none" fill="currentColor">∑</text>` },
+      veicolo: { tinta: "#EEF5EF", tratto: "#2E6B4A", disegno:
+        `<path d="M40 100 h14 a14 14 0 0 1 28 0 h50 a14 14 0 0 1 28 0 h16 v-22 l-18 -6 l-22 -24 h-52 l-24 26 l-20 6 z"/>` +
+        `<circle cx="68" cy="100" r="11"/><circle cx="146" cy="100" r="11"/>` +
+        `<path d="M86 50 l-16 22 h44 v-22 z M122 50 v22 h36 l-18 -22 z"/>` +
+        `<path d="M8 60 h22 M2 74 h26 M10 88 h18" stroke-dasharray="6 5"/>` +
+        `<path d="M107 100 v26 m-6 -7 l6 7 l6 -7"/><path d="M170 80 h24 m-7 -6 l7 6 l-7 6"/>` },
+      guasti: { tinta: "#FBF3E4", tratto: "#9A5B12", disegno:
+        `<path d="M150 22 l-14 24 h28 z" stroke-width="3.5"/><path d="M150 31 v7 M150 42 v1"/>` +
+        `<path d="M30 118 l62 -62 m-8 -14 a16 16 0 0 0 22 22 l-8 -8 l4 -10 l10 -4 l8 8 a16 16 0 0 0 -22 -22 z"/>` +
+        `<path d="M60 40 l70 70 m-10 4 l14 -14 l12 12 l-14 14 z"/>` +
+        ingranaggio(160, 100, 20) },
+      macchine: { tinta: "#F0F1F5", tratto: "#45506B", disegno:
+        `<path d="M14 120 H190 M24 120 V96 H176 V120"/>` +
+        `<rect x="30" y="52" width="48" height="44" rx="4"/><path d="M78 66 H100 V84 H78"/>` +
+        `<path d="M100 70 H150 M100 80 H150" stroke-width="2.5"/><rect x="150" y="62" width="26" height="26" rx="3"/>` +
+        `<path d="M118 96 V86 h14 V96"/><path d="M40 64 h28 M40 74 h20"/>` +
+        ingranaggio(54, 28, 14) + `<circle cx="168" cy="38" r="9"/><path d="M168 47 V62"/>` },
+    };
+
     // ---------------------------------------------------------------- rendering
     const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -149,7 +207,10 @@
       const url = p.privato
         ? `https://github.com/${UTENTE}/${encodeURIComponent(p.repo)}`
         : `https://${UTENTE}.github.io/${encodeURIComponent(p.repo)}/`;
-      return `<a class="card" href="${url}" ${p.privato ? 'target="_blank" rel="noopener"' : ""}>
+      const t = TEMI[p.tema];
+      const stile = t ? `style="--tinta:${t.tinta};--tratto:${t.tratto}"` : "";
+      const filigrana = t ? `<span class="filigrana" aria-hidden="true"><svg viewBox="0 0 200 140">${t.disegno}</svg></span>` : "";
+      return `<a class="card" href="${url}" ${stile} ${p.privato ? 'target="_blank" rel="noopener"' : ""}>${filigrana}
         <div class="sigla" aria-hidden="true">${esc(p.sigla || p.titolo.slice(0, 2))}</div>
         <div>
           <h3>${esc(p.titolo)}</h3>
