@@ -130,7 +130,7 @@
     //  privato:  true  → link alla pagina GitHub (si apre solo per te)
     //            false → link all'app pubblicata con GitHub Pages
     //  repo:     nome esatto del repository su GitHub
-    //  tema:     sfondo della scheda: officina, matematica, veicolo, guasti, macchine
+    //  tema:     sfondo della scheda: officina, disegno, matematica, veicolo, guasti, macchine
     //            (facoltativo; senza tema la scheda resta bianca)
     // ================================================================
     const UTENTE = "alessandrosevieri";
@@ -139,6 +139,8 @@
       // ---------- SCUOLA ----------
       { sezione: "scuola", repo: "Lezioni_TMA", titolo: "Lezioni di TMA", sigla: "TMA", tema: "officina",
         descrizione: "Lezioni e simulazioni di Tecnologie meccaniche e applicazioni.", privato: false },
+      { sezione: "scuola", repo: "Operatore_Meccanico", titolo: "Operatore meccanico", sigla: "OM", tema: "disegno",
+        descrizione: "Dal disegno al pezzo: leggere le viste, fresare il blocco e misurarlo.", privato: false },
       { sezione: "scuola", repo: "Matematica_in_pratica", titolo: "Matematica in pratica", sigla: "Mat", tema: "matematica",
         descrizione: "Esercizi e strumenti per vedere la matematica applicata a casi concreti.", privato: false },
       { sezione: "scuola", repo: "simulatore_dinamica_veicolo", titolo: "Simulatore di dinamica del veicolo", sigla: "DV", tema: "veicolo",
@@ -174,6 +176,11 @@
       officina: { tinta: "#F6F1E7", tratto: "#8A5A2B", disegno:
         ingranaggio(128, 80, 38) + ingranaggio(68, 108, 22) +
         `<path d="M150 18 l22 -10 l6 14 l-18 8 l-34 62 a10 10 0 1 1 -16 -9 z"/><circle cx="117" cy="88" r="3"/>` },
+      disegno: { tinta: "#F8EEEC", tratto: "#9A4438", disegno:
+        `<g transform="translate(28 4) scale(.85)"><path d="M24 58 V18 H44 V34 H64 V18 H84 V58 Z"/><path d="M112 58 V18 H146 V58 Z"/><path d="M112 34 H146" stroke-dasharray="6 5"/>` +
+        `<path d="M24 82 H84 V116 H24 Z M44 82 V116 M64 82 V116"/>` +
+        `<path d="M24 130 H84 M24 125 V135 M84 125 V135" stroke-width="2.5"/>` +
+        `<path d="M114 100 L142 86 L182 100 L154 116 Z M114 100 V118 L154 134 V116 M154 134 L182 118 V100"/></g>` },
       matematica: { tinta: "#EEF3F8", tratto: "#2F5C86", disegno:
         `<path d="M20 120 H190 M30 130 V12"/>` +
         `<path d="M30 118 Q75 -10 120 70 T190 40" stroke-width="3.5"/>` +
