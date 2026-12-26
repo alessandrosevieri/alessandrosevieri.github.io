@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Area docenti</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#8A4B2F" />
+  <script>if (!new URLSearchParams(location.search).has("docente")) location.replace("./");</script>
+  <link rel="apple-touch-icon" href="icone/docenti-180.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icone/docenti-192.png" />
+  <meta name="apple-mobile-web-app-title" content="Docenti" />
+  <style>
+
+    /* ==========================================================
+       Portale personale — una sola pagina, nessuna dipendenza.
+       Per aggiungere, togliere o spostare un progetto modifica
+       SOLO l'elenco PROGETTI nello script in fondo alla pagina.
+       ========================================================== */
+    :root {
+      --carta: #F7F5F0;
+      --bianco: #FFFFFF;
+      --inchiostro: #22272B;
+      --grigio: #626A70;
+      --bordo: #E3DED4;
+      --scuola: #1F3A4D;        /* blu ardesia */
+      --scuola-chiaro: #E3ECF2;
+      --personale: #8A4B2F;     /* terracotta scura */
+      --personale-chiaro: #F4E6DD;
+      --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--carta); color: var(--inchiostro); font: 17px/1.55 var(--sans); }
+    a { color: inherit; }
+    :focus-visible { outline: 3px solid var(--personale); outline-offset: 3px; border-radius: 8px; }
+
+    header {
+      max-width: 1040px; margin: 0 auto; padding: 56px 20px 28px;
+    }
+    header h1 { font-family: var(--serif); font-weight: 600; font-size: clamp(2rem, 6vw, 3rem); line-height: 1.1; margin: 0 0 10px; }
+    header p { margin: 0; color: var(--grigio); max-width: 56ch; }
+
+    /* selettore sezioni */
+    .schede[hidden], footer[hidden] { display: none; }
+    .schede { display: flex; gap: 8px; margin-top: 26px; flex-wrap: wrap; }
+    .schede button {
+      font: 600 0.95rem var(--sans); padding: 10px 18px; min-height: 44px; border-radius: 99px; cursor: pointer;
+      border: 1.5px solid var(--bordo); background: var(--bianco); color: var(--inchiostro);
+    }
+    .schede button[aria-pressed="true"][data-sezione="scuola"] { background: var(--scuola); border-color: var(--scuola); color: #fff; }
+    .schede button[aria-pressed="true"][data-sezione="personale"] { background: var(--personale); border-color: var(--personale); color: #fff; }
+    .schede button[aria-pressed="true"][data-sezione="tutto"] { background: var(--inchiostro); border-color: var(--inchiostro); color: #fff; }
+
+    main { max-width: 1040px; margin: 0 auto; padding: 0 20px 48px; }
+    section { margin-top: 30px; }
+    section[hidden] { display: none; }
+    .titolo-sezione { display: flex; align-items: baseline; gap: 12px; border-bottom: 1px solid var(--bordo); padding-bottom: 10px; margin-bottom: 18px; }
+    .titolo-sezione h2 { font-family: var(--serif); font-weight: 600; font-size: 1.6rem; margin: 0; }
+    .titolo-sezione span { color: var(--grigio); font-size: .92rem; }
+    #scuola h2 { color: var(--scuola); }
+    #personale h2 { color: var(--personale); }
+
+    .griglia { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); }
+    .card {
+      position: relative; display: flex; gap: 14px; align-items: flex-start;
+      background: var(--bianco); border: 1px solid var(--bordo); border-radius: 16px; padding: 18px;
+      text-decoration: none; transition: transform .15s ease, box-shadow .15s ease;
+    }
+    .card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(34, 39, 43, .08); }
+    .sigla {
+      flex: 0 0 48px; height: 48px; border-radius: 12px; display: grid; place-items: center;
+      font: 700 1.05rem var(--serif); letter-spacing: .02em;
+    }
+    #scuola .sigla { background: var(--scuola-chiaro); color: var(--scuola); }
+    #personale .sigla { background: var(--personale-chiaro); color: var(--personale); }
+    .card h3 { margin: 0 0 4px; font-size: 1.08rem; line-height: 1.3; }
+    /* sfondo a tema: tinta pastello + disegno in filigrana nell'angolo */
+    .card { overflow: hidden; background: var(--tinta, var(--bianco)); }
+    .card > div { position: relative; z-index: 1; }
+    .card .filigrana {
+      position: absolute; right: -6px; bottom: -8px; width: 150px; height: 105px; z-index: 0;
+      color: var(--tratto, var(--scuola)); opacity: .17; pointer-events: none;
+    }
+    .card .filigrana svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+    /* lascia spazio al disegno: il testo non ci finisce sopra */
+    .card { padding-bottom: 64px; }
+    #scuola .card[style] .sigla { background: color-mix(in srgb, var(--tratto) 14%, white); color: var(--tratto); }
+    .card p { margin: 0; color: var(--grigio); font-size: .93rem; }
+    .meta { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .badge { font-size: .76rem; font-weight: 600; padding: 2px 9px; border-radius: 99px; background: var(--carta); color: var(--grigio); border: 1px solid var(--bordo); }
+    .badge.privato { background: #FFF6E5; color: #8A5A00; border-color: #F1DDB0; }
+    .vuoto { color: var(--grigio); font-style: italic; }
+
+    footer { max-width: 1040px; margin: 0 auto; padding: 0 20px 40px; color: var(--grigio); font-size: .85rem; }
+    @media (prefers-reduced-motion: reduce) { .card { transition: none; } }
+  
+    [hidden] { display: none !important; }
+    header { padding-bottom: 8px; }
+    header .riga { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+    #personale h2, #scuola h2 { color: var(--personale); }
+    .btn { font: 600 .95rem var(--sans); min-height: 44px; padding: 10px 18px; border-radius: 99px; border: 1.5px solid var(--bordo); background: var(--bianco); color: var(--inchiostro); cursor: pointer; }
+    .btn.primo { background: var(--personale); border-color: var(--personale); color: #fff; }
+    .btn.rosso { color: #9B2C22; border-color: #E3B9B2; }
+    .btn:disabled { opacity: .6; cursor: default; }
+    #porta { max-width: 420px; margin: 12vh auto 0; padding: 0 20px; }
+    #porta form { background: var(--bianco); border: 1px solid var(--bordo); border-radius: 18px; padding: 26px 24px; }
+    #porta img { width: 72px; height: 72px; border-radius: 17px; display: block; margin-bottom: 16px; }
+    #porta h1 { font: 600 1.8rem/1.15 var(--serif); margin: 0 0 16px; }
+    #porta label { display: block; font-weight: 600; margin-bottom: 6px; }
+    #porta input[type=password], #porta input[type=text] { width: 100%; font: 1.05rem var(--sans); padding: 12px 14px; border: 1.5px solid #A9A398; border-radius: 10px; background: #fff; color: inherit; }
+    #porta .mostra { display: flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 400; margin: 4px 0 8px; }
+    #porta .mostra input { width: 20px; height: 20px; accent-color: var(--personale); }
+    #porta .btn { width: 100%; }
+    .errore { color: #9B2C22; margin: 12px 0 0; min-height: 1.5em; }
+    #porta a { display: inline-block; margin-top: 16px; color: var(--grigio); }
+    #lavoro { background: var(--bianco); border: 1px solid var(--bordo); border-radius: 16px; padding: 20px; margin-top: 34px; }
+    #lavoro h2 { font: 600 1.35rem var(--serif); margin: 0 0 6px; color: var(--inchiostro); }
+    #lavoro p { margin: 0 0 14px; color: var(--grigio); max-width: 68ch; }
+    #lavoro .azioni { display: flex; flex-wrap: wrap; gap: 10px; }
+    #lavoro .nota { font-size: .92rem; margin: 14px 0 0; }
+    #esito { margin: 14px 0 0; font-weight: 600; color: #2E6B4A; }
+    #esito.male { color: #9B2C22; }
+    dialog { border: 0; border-radius: 18px; padding: 24px; max-width: 440px; width: calc(100% - 32px); color: var(--inchiostro); font: inherit; }
+    dialog::backdrop { background: rgba(34, 39, 43, .55); }
+    dialog h2 { font: 600 1.35rem var(--serif); margin: 0 0 8px; }
+    dialog p { margin: 0 0 18px; }
+    dialog .azioni { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }
+  </style>
+</head>
+<body>
+  <div id="porta">
+    <form>
+      <img src="icone/docenti-192.png" alt="" />
+      <h1>Area docenti</h1>
+      <label for="pw">Password</label>
+      <input id="pw" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required />
+      <label class="mostra"><input id="mostra" type="checkbox" /> Mostra la password</label>
+      <button class="btn primo" id="entra">Entra</button>
+      <p class="errore" role="alert"></p>
+    </form>
+    <a href="./">Vai alla pagina degli studenti</a>
+  </div>
+
+  <div id="dentro" hidden>
+    <header><div class="riga">
+      <div><h1>Area docenti</h1><p>Le stesse app degli studenti, aperte nella versione docente.</p></div>
+      <button type="button" class="btn" id="esci">Esci</button>
+    </div></header>
+    <main>
+      <section id="scuola"><div class="griglia"></div></section>
+      <div id="lavoro">
+        <h2>Il mio lavoro</h2>
+        <p>Classi e scelte restano solo in questo browser. Per ritrovarle su un altro computer, salva il file qui e caricalo lì.</p>
+        <div class="azioni">
+          <button type="button" class="btn" id="salva">Salva il mio lavoro</button>
+          <button type="button" class="btn" id="carica">Carica il mio lavoro</button>
+          <button type="button" class="btn rosso" id="azzera">Azzera tutto</button>
+          <input type="file" id="file" accept=".json,application/json" hidden />
+        </div>
+        <p id="esito" role="status" hidden></p>
+        <p class="nota">Su un computer condiviso: salva il file, poi premi «Azzera tutto» prima di andare via. Il file può contenere nomi di studenti: conservalo con cura.</p>
+      </div>
+    </main>
+  </div>
+
+  <dialog id="dlg"><h2></h2><p></p><div class="azioni">
+    <button type="button" class="btn" value="no">Annulla</button><button type="button" class="btn primo" value="si"></button>
+  </div></dialog>
+
+  <script>
+    // L'elenco delle app è cifrato (AES-GCM, chiave ricavata dalla password con PBKDF2):
+    // senza password non si legge nemmeno dai file su GitHub.
+    const CIFRATO = {"giri": 600000, "sale": "+JnH3Y+Okt0n58z/xSv+4Q==", "iv": "hp3eNyoqf9wGG1Dq", "testo": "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"};
+    const $ = (s) => document.querySelector(s);
+    const byte = (t) => Uint8Array.from(atob(t), (c) => c.charCodeAt(0));
+    const SESSIONE = "portale.docenti";   // chiave ricordata solo finché la scheda è aperta
+
+    async function ricava(password) {
+      const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
+      return new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: byte(CIFRATO.sale), iterations: CIFRATO.giri }, base, 256));
+    }
+    async function apri(chiave) {
+      const k = await crypto.subtle.importKey("raw", chiave, "AES-GCM", false, ["decrypt"]);
+      const testo = await crypto.subtle.decrypt({ name: "AES-GCM", iv: byte(CIFRATO.iv) }, k, byte(CIFRATO.testo));
+      $("#scuola .griglia").innerHTML = new TextDecoder().decode(testo);
+      $("#porta").hidden = true; $("#dentro").hidden = false; scrollTo(0, 0);
+    }
+    $("#porta form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const b = $("#entra"), err = $(".errore");
+      b.disabled = true; b.textContent = "Controllo…"; err.textContent = "";
+      try {
+        const chiave = await ricava($("#pw").value.trim());
+        await apri(chiave);
+        try { sessionStorage.setItem(SESSIONE, btoa(String.fromCharCode(...chiave))); } catch { /* si richiederà la password */ }
+        $("#pw").value = "";
+      } catch { err.textContent = "Password sbagliata. Controlla maiuscole e trattino basso."; $("#pw").select(); }
+      b.disabled = false; b.textContent = "Entra";
+    });
+    $("#mostra").addEventListener("change", (e) => { $("#pw").type = e.target.checked ? "text" : "password"; });
+    $("#esci").addEventListener("click", () => { try { sessionStorage.removeItem(SESSIONE); } catch { /* niente */ } location.replace(location.href); });
+    try { const k = sessionStorage.getItem(SESSIONE); if (k) apri(byte(k)).catch(() => sessionStorage.removeItem(SESSIONE)); } catch { /* si chiede la password */ }
+
+    // ---------------- Salva, carica, azzera: solo i dati delle app di scuola
+    const PREFISSI = ["off.", "om.", "dinamica-", "banco_", "officina_"];
+    const SOLO_QUI = ["banco_dispositivo"];   // identifica il dispositivo: non va copiato altrove
+    const mia = (k) => PREFISSI.some((p) => k.startsWith(p)) || /^p[A-Za-z0-9+\/=_%-]{24}$/.test(k);   // l'ultimo: tentativi di una prova dei guasti
+    const chiavi = () => Object.keys(localStorage).filter(mia);
+    const dici = (t, male) => { const e = $("#esito"); e.hidden = false; e.textContent = t; e.classList.toggle("male", !!male); };
+    const chiedi = (titolo, testo, si) => new Promise((ok) => {
+      const d = $("#dlg"); d.querySelector("h2").textContent = titolo; d.querySelector("p").textContent = testo;
+      d.querySelector("[value=si]").textContent = si; d.returnValue = "no";
+      d.querySelectorAll("button").forEach((b) => { b.onclick = () => d.close(b.value); });
+      d.onclose = () => ok(d.returnValue === "si"); d.showModal();
+    });
+    $("#salva").addEventListener("click", () => {
+      const dati = Object.fromEntries(chiavi().filter((k) => !SOLO_QUI.includes(k)).map((k) => [k, localStorage.getItem(k)]));
+      if (!Object.keys(dati).length) return dici("Non c'è ancora nulla da salvare: apri un'app docente e prepara le tue classi.", true);
+      const d = new Date(), due = (n) => String(n).padStart(2, "0");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify({ tipo: "lavoro-docente", versione: 1, salvato: d.toISOString(), dati }, null, 1)], { type: "application/json" }));
+      a.download = `lavoro-docente-${d.getFullYear()}-${due(d.getMonth() + 1)}-${due(d.getDate())}.json`;
+      a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+      dici("File preparato. Lo trovi tra i download.");
+    });
+    $("#carica").addEventListener("click", () => $("#file").click());
+    $("#file").addEventListener("change", async (e) => {
+      const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+      let voci;
+      try {
+        const x = JSON.parse(await f.text());
+        if (x.tipo !== "lavoro-docente") throw 0;
+        voci = Object.entries(x.dati).filter(([k, v]) => mia(k) && !SOLO_QUI.includes(k) && typeof v === "string");
+      } catch { return dici("Questo non è un file salvato da questa pagina.", true); }
+      if (chiavi().length && !(await chiedi("Sostituire il lavoro di questo browser?", "Classi e scelte presenti qui vengono sostituite con quelle del file. Se ti servono, premi Annulla e salvale prima.", "Sostituisci"))) return;
+      const prima = chiavi().map((k) => [k, localStorage.getItem(k)]);
+      try {
+        prima.forEach(([k]) => { if (!SOLO_QUI.includes(k)) localStorage.removeItem(k); });
+        voci.forEach(([k, v]) => localStorage.setItem(k, v));
+        dici("Lavoro caricato. Ora apri l'app che ti serve.");
+      } catch {
+        chiavi().forEach((k) => localStorage.removeItem(k)); prima.forEach(([k, v]) => localStorage.setItem(k, v));
+        dici("Memoria piena: non ho caricato nulla, è rimasto il lavoro di prima.", true);
+      }
+    });
+    $("#azzera").addEventListener("click", async () => {
+      if (!(await chiedi("Azzerare tutto su questo browser?", "Cancella classi, scelte, risultati e segnalazioni di tutte le app di scuola in questo browser. Non si può annullare. Prima chiudi le altre schede con le app aperte.", "Azzera"))) return;
+      chiavi().forEach((k) => localStorage.removeItem(k));
+      dici("Fatto: questo browser è tornato alla situazione iniziale.");
+    });
+  </script>
+</body>
+</html>
