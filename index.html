@@ -89,6 +89,7 @@
     .card p { margin: 0; color: var(--grigio); font-size: .93rem; }
     .meta { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
     .badge { font-size: .76rem; font-weight: 600; padding: 2px 9px; border-radius: 99px; background: var(--carta); color: var(--grigio); border: 1px solid var(--bordo); }
+    .card.attesa { cursor: default; } .card.attesa:hover { transform: none; box-shadow: none; }
     .badge.privato { background: #FFF6E5; color: #8A5A00; border-color: #F1DDB0; }
     .vuoto { color: var(--grigio); font-style: italic; }
 
@@ -129,8 +130,9 @@
     //  sigla:    2–3 lettere mostrate nel riquadro colorato
     //  privato:  true  → link alla pagina GitHub (si apre solo per te)
     //            false → link all'app pubblicata con GitHub Pages
+    //  inArrivo: true  → scheda "In preparazione", non cliccabile (da togliere quando l'app è pronta)
     //  repo:     nome esatto del repository su GitHub
-    //  tema:     sfondo della scheda: officina, disegno, matematica, veicolo, guasti, macchine
+    //  tema:     sfondo della scheda: officina, disegno, calibro, matematica, veicolo, guasti, macchine
     //            (facoltativo; senza tema la scheda resta bianca)
     // ================================================================
     const UTENTE = "alessandrosevieri";
@@ -141,6 +143,8 @@
         descrizione: "Lezioni e simulazioni di Tecnologie meccaniche e applicazioni.", privato: false },
       { sezione: "scuola", repo: "Operatore_Meccanico", titolo: "Operatore meccanico", sigla: "OM", tema: "disegno",
         descrizione: "Dal disegno al pezzo: leggere le viste, fresare il blocco e misurarlo.", privato: false },
+      { sezione: "scuola", repo: "Tecnologia_Meccanica", titolo: "Tecnologia meccanica", sigla: "TM", tema: "calibro",
+        descrizione: "Materiali, misure e lavorazioni meccaniche.", privato: false, inArrivo: true },
       { sezione: "scuola", repo: "Matematica_in_pratica", titolo: "Matematica in pratica", sigla: "Mat", tema: "matematica",
         descrizione: "Esercizi e strumenti per vedere la matematica applicata a casi concreti.", privato: false },
       { sezione: "scuola", repo: "simulatore_dinamica_veicolo", titolo: "Simulatore di dinamica del veicolo", sigla: "DV", tema: "veicolo",
@@ -181,6 +185,10 @@
         `<path d="M24 82 H84 V116 H24 Z M44 82 V116 M64 82 V116"/>` +
         `<path d="M24 130 H84 M24 125 V135 M84 125 V135" stroke-width="2.5"/>` +
         `<path d="M114 100 L142 86 L182 100 L154 116 Z M114 100 V118 L154 134 V116 M154 134 L182 118 V100"/></g>` },
+      calibro: { tinta: "#F4F0F8", tratto: "#6A4C93", disegno:
+        `<path d="M22 40 H186 V58 H64 V104 L50 92 V58 H22 Z"/><path d="M88 34 H124 V66 H102 V104 L88 92 Z"/>` +
+        `<path d="M134 40 V48 M144 40 V46 M154 40 V48 M164 40 V46 M174 40 V48" stroke-width="2.5"/><path d="M94 66 V60 M102 66 V58 M110 66 V60" stroke-width="2.5"/>` +
+        `<circle cx="76" cy="86" r="11"/><path d="M146 84 L160 76 L174 84 V100 L160 108 L146 100 Z"/><circle cx="160" cy="92" r="7"/>` },
       matematica: { tinta: "#EEF3F8", tratto: "#2F5C86", disegno:
         `<path d="M20 120 H190 M30 130 V12"/>` +
         `<path d="M30 118 Q75 -10 120 70 T190 40" stroke-width="3.5"/>` +
@@ -217,16 +225,17 @@
       const t = TEMI[p.tema];
       const stile = t ? `style="--tinta:${t.tinta};--tratto:${t.tratto}"` : "";
       const filigrana = t ? `<span class="filigrana" aria-hidden="true"><svg viewBox="0 0 200 140">${t.disegno}</svg></span>` : "";
-      return `<a class="card" href="${url}" ${stile} ${p.privato ? 'target="_blank" rel="noopener"' : ""}>${filigrana}
+      const tag = p.inArrivo ? 'div class="card attesa"' : `a class="card" href="${url}"${p.privato ? ' target="_blank" rel="noopener"' : ""}`;
+      return `<${tag} ${stile}>${filigrana}
         <div class="sigla" aria-hidden="true">${esc(p.sigla || p.titolo.slice(0, 2))}</div>
         <div>
           <h3>${esc(p.titolo)}</h3>
           <p>${esc(p.descrizione)}</p>
           <div class="meta">
-            ${p.privato ? '<span class="badge privato">🔒 Privato</span>' : '<span class="badge">Apri l\'app</span>'}
+            ${p.inArrivo ? '<span class="badge">In preparazione</span>' : p.privato ? '<span class="badge privato">🔒 Privato</span>' : '<span class="badge">Apri l\'app</span>'}
           </div>
         </div>
-      </a>`;
+      </${p.inArrivo ? "div" : "a"}>`;
     }
 
     // le sezioni senza progetti non vengono mostrate
